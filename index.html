@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planilha de Features — Aplicativos Virais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#5b4cf5;
+  --accent-l:#ede9fe;
+  --accent-t:#4338ca;
+  --bg:#fafafa;
+  --card:#ffffff;
+  --border:#e5e7eb;
+  --border-s:#d1d5db;
+  --text:#111827;
+  --muted:#6b7280;
+  --surface:#f3f4f6;
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0f0f11;--card:#1a1a1f;--border:#2d2d35;--border-s:#3d3d48;
+    --text:#f9fafb;--muted:#9ca3af;--surface:#1f1f26;--accent-l:#1e1b4b;--accent-t:#a5b4fc;
+  }
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:0}
+.page{max-width:760px;margin:0 auto;padding:24px 20px 60px}
+
+/* Header */
+.header{padding:0 0 20px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.header h1{font-size:20px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:10px}
+.header h1 span{font-size:22px}
+.header p{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* Steps nav */
+.steps-wrap{overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+.steps{display:flex;gap:6px;white-space:nowrap;min-width:max-content}
+.step-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:20px;border:1px solid var(--border);
+  background:var(--card);cursor:pointer;font-size:12px;font-weight:500;
+  color:var(--muted);transition:all .15s;font-family:'Inter',sans-serif;
+}
+.step-btn:hover{border-color:var(--accent);color:var(--accent)}
+.step-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.step-btn.done{background:var(--accent-l);border-color:var(--accent);color:var(--accent-t)}
+.step-num{width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.2)}
+.step-btn:not(.active):not(.done) .step-num{background:var(--surface)}
+.step-btn.done .step-num{background:var(--accent);color:#fff}
+
+/* Progress */
+.progress{height:3px;background:var(--border);border-radius:2px;margin:10px 0 24px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}
+.card-desc{font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+
+/* Fields */
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+.label{display:block;font-size:13px;font-weight:500;color:var(--text);margin-bottom:5px}
+.hint{font-size:11px;color:var(--muted);margin-bottom:6px;line-height:1.5}
+input[type=text],textarea{
+  width:100%;padding:10px 12px;border-radius:8px;
+  border:1px solid var(--border-s);background:var(--bg);
+  color:var(--text);font-size:13px;font-family:'Inter',sans-serif;
+  outline:none;transition:border .15s;line-height:1.5;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,76,245,.1)}
+textarea{resize:vertical}
+
+/* Select cards grid */
+.sel-grid{display:grid;gap:8px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:500px){.g2,.g3{grid-template-columns:1fr}}
+.sel-card{
+  padding:11px 14px;border-radius:8px;cursor:pointer;
+  border:1px solid var(--border);background:var(--card);
+  transition:all .15s;user-select:none;
+}
+.sel-card:hover{border-color:var(--accent)}
+.sel-card.sel{border:2px solid var(--accent);background:var(--accent-l)}
+.sel-top{display:flex;align-items:center;gap:8px}
+.dot{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--border-s);flex-shrink:0;transition:all .15s}
+.sel-card.sel .dot{background:var(--accent);border-color:var(--accent)}
+.sel-label{font-size:13px;font-weight:500;color:var(--text)}
+.sel-card.sel .sel-label{color:var(--accent-t)}
+.sel-desc{font-size:11px;color:var(--muted);margin-top:4px;margin-left:23px;line-height:1.4}
+.sel-card.sel .sel-desc{color:var(--accent-t);opacity:.75}
+
+/* Suggestion row */
+.sugg{
+  display:flex;align-items:center;gap:8px;
+  margin-top:8px;padding:9px 12px;
+  background:var(--surface);border-radius:7px;border:1px solid var(--border);
+}
+.sugg label{font-size:12px;color:var(--muted);cursor:pointer;user-select:none;flex:1}
+.sugg input[type=checkbox]{
+  width:15px;height:15px;accent-color:var(--accent);
+  cursor:pointer;flex-shrink:0;padding:0;border-radius:0;border:none;background:none;
+}
+.sugg-tag{font-size:10px;padding:2px 8px;background:var(--accent-l);color:var(--accent-t);border-radius:10px;white-space:nowrap}
+
+/* Concorrente */
+.conc-card{background:var(--surface);border-radius:var(--r);padding:16px;margin-bottom:14px;border:1px solid var(--border)}
+.conc-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.conc-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.conc-name{font-size:13px;font-weight:600;color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:500px){.grid2{grid-template-columns:1fr}}
+
+/* Nav */
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:12px}
+.nav-center{display:flex;align-items:center;gap:10px;flex:1;justify-content:center}
+.nav-info{font-size:12px;color:var(--muted)}
+.btn{padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;border:1px solid var(--border);background:var(--card);color:var(--text)}
+.btn:hover{background:var(--surface)}
+.btn:disabled{opacity:.3;cursor:default;pointer-events:none}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{opacity:.88}
+.btn-ghost{border:none;background:none;color:var(--muted);font-size:12px;padding:8px 12px;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-ghost:hover{color:var(--text)}
+.toast{font-size:11px;padding:5px 10px;border-radius:6px;background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
+
+/* Briefing */
+.briefing-box{
+  background:var(--surface);border-radius:var(--r);padding:16px;
+  font-family:monospace;font-size:11.5px;color:var(--text);
+  line-height:1.8;white-space:pre-wrap;word-break:break-word;
+  max-height:480px;overflow-y:auto;border:1px solid var(--border);
+}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tip{font-size:12px;color:var(--muted);padding:10px 14px;background:var(--accent-l);border-radius:8px;border:1px solid rgba(91,76,245,.2);line-height:1.6;margin-top:10px}
+.sugg-count{font-size:11px;padding:5px 10px;background:var(--accent-l);color:var(--accent-t);border-radius:6px;border:1px solid rgba(91,76,245,.2)}
+
+/* Print */
+@media print{
+  .steps-wrap,.progress,.nav,.header,.actions,.tip,.sugg-count{display:none!important}
+  .card{border:none!important;padding:0!important}
+  .briefing-box{max-height:none!important;overflow:visible!important;font-size:11px!important;background:white!important;color:black!important}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1><span>📱</span> Planilha de Features</h1>
+    <p>Defina seu produto → gere o briefing completo para o Claude</p>
+  </div>
+  <div class="steps-wrap"><div class="steps" id="steps-nav"></div></div>
+  <div class="progress"><div class="progress-fill" id="prog"></div></div>
+  <div id="content"></div>
+  <div class="nav">
+    <button class="btn" id="btn-prev">← Anterior</button>
+    <div class="nav-center">
+      <span class="nav-info" id="nav-info"></span>
+      <button class="btn-ghost" onclick="saveLocal()">Salvar</button>
+      <span id="toast" style="display:none" class="toast">✓ Salvo</span>
+    </div>
+    <button class="btn btn-primary" id="btn-next">Próximo →</button>
+  </div>
+</div>
+
+<script>
+const STEPS=[
+  {id:1,icon:'🚀',label:'Básico'},
+  {id:2,icon:'💡',label:'Produto'},
+  {id:3,icon:'🔍',label:'Concorrentes'},
+  {id:4,icon:'🎯',label:'Diferenciais'},
+  {id:5,icon:'🎨',label:'Design'},
+  {id:6,icon:'💳',label:'Monetização'},
+  {id:7,icon:'⚙️',label:'Técnico'},
+  {id:8,icon:'📄',label:'Briefing'},
+];
+
+const ESTILOS=[
+  {id:'wellness',l:'Wellness / Clean',d:'Calmo, acolhedor. Ref: Headspace'},
+  {id:'gamificado',l:'Gamificado / Divertido',d:'Colorido, mascote. Ref: Duolingo'},
+  {id:'dark',l:'Dark / Premium',d:'Escuro, elegante. Ref: Havn, Calm'},
+  {id:'fitness',l:'Fitness / Lifestyle',d:'Energético, atlético. Ref: Strava'},
+  {id:'editorial',l:'Editorial / Minimalista',d:'Tipografia forte, muito branco'},
+  {id:'playful',l:'Playful / Colorido',d:'Vibrante, jovem. Ref: BeReal'},
+];
+const PLATS=['iOS (App Store)','Android (Play Store)','iOS + Android (ambos)'];
+const MODS=['Freemium (grátis + premium)','Assinatura mensal','Assinatura anual','Compra única','Doações voluntárias','Gratuito com anúncios'];
+const TRIALS=['Sem trial','3 dias grátis','7 dias grátis','14 dias grátis','Versão grátis limitada (forever free)'];
+const AUTHS=['Sem autenticação','Auth anônima (sem cadastro)','Email e senha','Login com Google/Apple','Anônima + upgrade para email'];
+const SERVS=['Não — Firebase direto resolve','Sim — app usa IA (Claude/GPT)','Sim — envio de emails','Sim — lógica complexa de backend'];
+const COMUNS=['Não — app individual','Feed público (todos veem)','Grupos privados','Ranking / Leaderboard'];
+const MASCOTES=['Mascote animado','Ilustrações estilizadas','Imagens reais / fotos','Só ícones e tipografia'];
+const COMPL=[
+  {id:'simples',l:'Simples',d:'3–5 telas, sem banco complexo'},
+  {id:'medio',l:'Médio',d:'6–10 telas, Firebase + auth'},
+  {id:'avancado',l:'Avançado',d:'10+ telas, IA, servidor'},
+];
+
+let S={
+  nome:'',querNome:false,plataforma:'',idioma:'Português Brasileiro',
+  nicho:'',problema:'',promessa:'',persona:'',querPersona:false,
+  c1nome:'',c1bom:'',c1ruim:'',c1preco:'',
+  c2nome:'',c2bom:'',c2ruim:'',c2preco:'',
+  c3nome:'',c3bom:'',c3ruim:'',c3preco:'',
+  ancoras:'',diferenciais:'',features:'',naoTer:'',querFeatures:false,
+  estilo:'',mascote:'',cores:'',complexidade:'',
+  monetizacao:'',ticket:'',trial:'',querTicket:false,
+  auth:'',servidor:'',comunidade:'',extras:'',
+};
+
+let step=1;
+
+function loadLocal(){
+  try{const r=localStorage.getItem('pf_v3');if(r)S=JSON.parse(r);}catch{}
+}
+function saveLocal(){
+  try{localStorage.setItem('pf_v3',JSON.stringify(S));}catch{}
+  const t=document.getElementById('toast');
+  t.style.display='inline-block';
+  setTimeout(()=>{t.style.display='none';},2000);
+}
+
+function set(k,v){S[k]=v;}
+function tog(k){S[k]=!S[k];render();}
+function sel(k,v){S[k]=S[k]===v?'':v;render();}
+
+function card(k,c){
+  const isSelected=S[k]===c;
+  return`<div class="sel-card${isSelected?' sel':''}" onclick="sel('${k}','${(c||'').replace(/'/g,"\\'")}')">
+    <div class="sel-top"><span class="dot"></span><span class="sel-label">${c}</span></div>
+  </div>`;
+}
+function cardObj(k,obj){
+  const s=S[k]===obj.id;
+  return`<div class="sel-card${s?' sel':''}" onclick="sel('${k}','${obj.id}')">
+    <div class="sel-top"><span class="dot"></span><span class="sel-label">${obj.l||obj.label}</span></div>
+    ${(obj.d||obj.desc)?`<div class="sel-desc">${obj.d||obj.desc}</div>`:''}
+  </div>`;
+}
+function field(label,hint,inner){
+  return`<div class="field"><label class="label">${label}</label>${hint?`<p class="hint">${hint}</p>`:''}${inner}</div>`;
+}
+function inp(k,ph){
+  return`<input type="text" value="${esc(S[k])}" placeholder="${ph}" onblur="set('${k}',this.value)">`;
+}
+function ta(k,ph,rows=3){
+  return`<textarea rows="${rows}" placeholder="${ph}" onblur="set('${k}',this.value)">${esc(S[k])}</textarea>`;
+}
+function sugg(k,label){
+  return`<div class="sugg">
+    <input type="checkbox" id="sg_${k}" ${S[k]?'checked':''} onchange="tog('${k}')">
+    <label for="sg_${k}">${label}</label>
+    ${S[k]?'<span class="sugg-tag">✨ Claude vai sugerir</span>':''}
+  </div>`;
+}
+function esc(v){return(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function conc(n){
+  const p=`c${n}`;
+  return`<div class="conc-card">
+    <div class="conc-header"><span class="conc-num">${n}</span><span class="conc-name">Concorrente ${n}</span></div>
+    ${field('Nome do app',null,inp(p+'nome','Ex: MyFitnessPal, Headspace...'))}
+    <div class="grid2">
+      ${field('O que funciona bem','Features e pontos fortes',`<textarea rows="2" placeholder="Ex: câmera que identifica calorias, visual limpo..." onblur="set('${p}bom',this.value)">${esc(S[p+'bom'])}</textarea>`)}
+      ${field('O que é ruim / reclamações','Reviews negativos, frustrações',`<textarea rows="2" placeholder="Ex: lento, caro, UX complicada..." onblur="set('${p}ruim',this.value)">${esc(S[p+'ruim'])}</textarea>`)}
+    </div>
+    ${field('Preço',null,inp(p+'preco','Ex: Grátis + $9.99/mês premium'))}
+  </div>`;
+}
+
+function html1(){
+  return`<div class="card">
+    <p class="card-title">Informações básicas</p>
+    <p class="card-desc">Comece pelo essencial. O nome pode ser provisório — o importante é ter uma referência.</p>
+    ${field('Nome do app','Provisório ou definitivo',inp('nome','Ex: FitTrack, ZenMind, Converse com Deus...')+sugg('querNome','Quero sugestões de nome + verificar disponibilidade (INPI, domínio, redes sociais)'))}
+    ${field('Plataforma',null,`<div class="sel-grid g3">${PLATS.map(p=>card('plataforma',p)).join('')}</div>`)}
+    ${field('Idioma principal do app',null,inp('idioma','Ex: Português Brasileiro, Inglês...'))}
+  </div>`;
+}
+function html2(){
+  return`<div class="card">
+    <p class="card-title">Definição do produto</p>
+    <p class="card-desc">O coração do app. Quanto mais claro aqui, mais fácil para o Claude construir.</p>
+    ${field('Nicho','Quanto mais específico, melhor',inp('nicho','Ex: Saúde mental, Fitness feminino, Espiritualidade cristã...'))}
+    ${field('Problema central que o app resolve','Qual dor real o usuário sente?',ta('problema','Ex: Pessoas em crise de ansiedade não têm um recurso rápido e acessível para se acalmar no momento...'))}
+    ${field('Promessa central','O que o usuário ganha ao usar?',ta('promessa','Ex: Sair de uma crise em menos de 5 minutos com respiração guiada...'))}
+    ${field('Persona — comportamento, não demográfico','O que os usuários falam, reclamam, elogiam? Máx 3 comportamentos.',ta('persona','Ex: Já tenta meditar mas não mantém hábito. Sente ansiedade em momentos inesperados...',4)+sugg('querPersona','Quero ajuda para definir a persona com base no nicho e concorrentes'))}
+  </div>`;
+}
+function html3(){
+  return`<div class="card">
+    <p class="card-title">Análise de concorrentes</p>
+    <p class="card-desc">Pesquise nos apps (App Store, reviews, fóruns) antes de preencher. Essa etapa define toda a sua estratégia.</p>
+    ${conc(1)}${conc(2)}${conc(3)}
+  </div>`;
+}
+function html4(){
+  return`<div class="card">
+    <p class="card-title">Âncoras e Diferenciais</p>
+    <p class="card-desc"><strong>Âncoras</strong> são o que você <em>mantém</em> dos concorrentes porque já funciona. <strong>Diferenciais</strong> são o que <em>você traz de único</em> — o seu ângulo no mercado.</p>
+    ${field('Âncoras — o que vai manter','O que funciona bem nos concorrentes e faz sentido preservar',ta('ancoras','Ex: 1) Câmera que identifica calorias por foto  2) Histórico de progresso visual...'))}
+    ${field('Diferenciais — o que vai ser diferente','O que seu app vai fazer de forma única, melhorada ou que nenhum outro faz',ta('diferenciais','Ex: 1) Estética wellness feminina  2) Mascote motivacional  3) IA com análise de fotos...',4))}
+    ${field('Features que o app DEVE ter','Liste as funcionalidades principais — menos é mais no v1',ta('features','Ex: Respiração guiada, fotos âncora, contatos de segurança, feed da comunidade...',4)+sugg('querFeatures','Quero sugestões de features com base nos concorrentes e no nicho'))}
+    ${field('Features que NÃO vai ter no v1','Guardar para versão 2 — foco total no essencial',ta('naoTer','Ex: Videochamadas, gamificação complexa, integração com wearables...'))}
+  </div>`;
+}
+function html5(){
+  return`<div class="card">
+    <p class="card-title">Design e visual</p>
+    <p class="card-desc">O visual comunica a identidade do app antes de qualquer palavra.</p>
+    ${field('Estilo visual',null,`<div class="sel-grid g3">${ESTILOS.map(e=>cardObj('estilo',e)).join('')}</div>`)}
+    ${field('Mascote ou estilo visual',null,`<div class="sel-grid g2">${MASCOTES.map(m=>card('mascote',m)).join('')}</div>`)}
+    ${field('Cores principais','Cite cores, sensações ou referências de apps',inp('cores','Ex: Azul escuro + dourado quente. Ou: tons de verde + bege natural...'))}
+    ${field('Nível de complexidade',null,`<div class="sel-grid g3">${COMPL.map(c=>cardObj('complexidade',c)).join('')}</div>`)}
+  </div>`;
+}
+function html6(){
+  return`<div class="card">
+    <p class="card-title">Monetização</p>
+    ${field('Modelo',null,`<div class="sel-grid g2">${MODS.map(m=>card('monetizacao',m)).join('')}</div>`)}
+    ${field('Ticket (preço)','Quanto vai cobrar? Em qual moeda?',inp('ticket','Ex: R$14,99/mês ou $4,99/mês. Anual: R$99/ano...')+sugg('querTicket','Quero recomendação de preço com base nos concorrentes e no mercado'))}
+    ${field('Trial gratuito',null,`<div class="sel-grid g3">${TRIALS.map(t=>card('trial',t)).join('')}</div>`)}
+  </div>`;
+}
+function html7(){
+  return`<div class="card">
+    <p class="card-title">Configuração técnica</p>
+    ${field('Autenticação',null,`<div class="sel-grid g2">${AUTHS.map(a=>card('auth',a)).join('')}</div>`)}
+    ${field('Precisa de servidor / Cloud Functions?','Necessário se o app usar IA ou ter chaves secretas de API',`<div class="sel-grid g2">${SERVS.map(s=>card('servidor',s)).join('')}</div>`)}
+    ${field('Comunidade / feed',null,`<div class="sel-grid g2">${COMUNS.map(c=>card('comunidade',c)).join('')}</div>`)}
+    ${field('Ideias extras e observações','Tudo que não coube acima — quanto mais detalhe, melhor',ta('extras','Ex: Quero modo offline. Tom de voz acolhedor, nunca clínico. Referência visual: Notion + Headspace...',5))}
+  </div>`;
+}
+
+function genBriefing(){
+  const suggs=[];
+  if(S.querNome)suggs.push('NOME: Sugira 5 nomes criativos + verifique disponibilidade como domínio .com/.com.br e @handle no Instagram/TikTok. Indique o melhor.');
+  if(S.querPersona)suggs.push('PERSONA: Com base no nicho "'+S.nicho+'" e nos concorrentes, escreva 3 comportamentos reais da persona deste app.');
+  if(S.querFeatures)suggs.push('FEATURES: Sugira 5 features adicionais para o v1 com base nos gaps identificados nos concorrentes.');
+  if(S.querTicket)suggs.push('PREÇO: Recomende o ticket ideal para '+S.plataforma+' neste nicho com base nos concorrentes listados.');
+
+  return`# BRIEFING DO APP — ${S.nome||'[sem nome]'}
+Gerado em: ${new Date().toLocaleDateString('pt-BR')} via Planilha de Features
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+VISÃO GERAL
+Nome: ${S.nome||'—'}
+Plataforma: ${S.plataforma||'—'}
+Idioma: ${S.idioma||'—'}
+Nicho: ${S.nicho||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PRODUTO
+Problema central:
+${S.problema||'—'}
+
+Promessa central:
+${S.promessa||'—'}
+
+Persona (comportamento):
+${S.persona||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CONCORRENTES
+
+[1] ${S.c1nome||'—'}
+  Funciona: ${S.c1bom||'—'}
+  Ruim: ${S.c1ruim||'—'}
+  Preço: ${S.c1preco||'—'}
+
+[2] ${S.c2nome||'—'}
+  Funciona: ${S.c2bom||'—'}
+  Ruim: ${S.c2ruim||'—'}
+  Preço: ${S.c2preco||'—'}
+
+[3] ${S.c3nome||'—'}
+  Funciona: ${S.c3bom||'—'}
+  Ruim: ${S.c3ruim||'—'}
+  Preço: ${S.c3preco||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ESTRATÉGIA
+Âncoras (o que manter):
+${S.ancoras||'—'}
+
+Diferenciais (o que é único):
+${S.diferenciais||'—'}
+
+Features do v1:
+${S.features||'—'}
+
+NÃO terá no v1:
+${S.naoTer||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DESIGN
+Estilo: ${S.estilo||'—'}
+Visual/Mascote: ${S.mascote||'—'}
+Cores: ${S.cores||'—'}
+Complexidade: ${S.complexidade||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MONETIZAÇÃO
+Modelo: ${S.monetizacao||'—'}
+Ticket: ${S.ticket||'—'}
+Trial: ${S.trial||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TÉCNICO
+Auth: ${S.auth||'—'}
+Servidor: ${S.servidor||'—'}
+Comunidade: ${S.comunidade||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+EXTRAS / OBSERVAÇÕES
+${S.extras||'—'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${suggs.length?'\nSUGESTÕES SOLICITADAS AO CLAUDE\n'+suggs.map((s,i)=>`${i+1}. ${s}`).join('\n\n')+'\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━':''
+}
+
+INSTRUÇÃO PARA O CLAUDE
+Leia este briefing completo antes de iniciar.
+Construindo: "${S.nome||'[nome do app]'}" para ${S.plataforma||'[plataforma]'}.
+Use Plan Mode: apresente o plano antes de executar qualquer código.
+Aplique boas práticas: .gitignore com .env, Firebase Security Rules, componentes reutilizáveis.
+Comunique-se em português brasileiro.
+Explique cada etapa de forma simples — sou não técnico.`;
+}
+
+function html8(){
+  const b=genBriefing();
+  const n=[S.querNome,S.querPersona,S.querFeatures,S.querTicket].filter(Boolean).length;
+  return`<div class="card">
+    <p class="card-title">Briefing gerado</p>
+    <p class="card-desc">Copie e cole no Claude para iniciar o desenvolvimento.</p>
+    <div class="actions">
+      <button class="btn" onclick="copyB()">📋 Copiar briefing</button>
+      <button class="btn" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      ${n?`<span class="sugg-count">✨ ${n} sugestão(ões) solicitada(s)</span>`:''}
+    </div>
+    <div class="briefing-box" id="bx">${b.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+    <p class="tip">💡 Para salvar como PDF: clique em "Imprimir / PDF" → no Mac escolha "Salvar como PDF". Para Android/iOS, use o menu de compartilhamento do navegador.</p>
+  </div>`;
+}
+
+function copyB(){
+  const el=document.getElementById('bx');
+  if(el){navigator.clipboard.writeText(el.innerText);}
+}
+
+function isDone(s){
+  if(s===1)return S.nome&&S.plataforma;
+  if(s===2)return S.nicho&&S.problema;
+  if(s===3)return S.c1nome;
+  if(s===4)return S.ancoras||S.diferenciais;
+  if(s===5)return S.estilo;
+  if(s===6)return S.monetizacao;
+  if(s===7)return S.auth;
+  return false;
+}
+
+function render(){
+  const pct=Math.round(((step-1)/(STEPS.length-1))*100);
+  document.getElementById('prog').style.width=pct+'%';
+  document.getElementById('nav-info').textContent=step+' / '+STEPS.length;
+  document.getElementById('btn-prev').disabled=step===1;
+
+  const nb=document.getElementById('btn-next');
+  if(step===STEPS.length){
+    nb.textContent='Enviar para o Claude ↗';
+    nb.onclick=()=>{
+      window.open('https://claude.ai','_blank');
+    };
+  } else {
+    nb.textContent='Próximo →';
+    nb.onclick=()=>{saveLocal();step++;render();};
+  }
+
+  document.getElementById('btn-prev').onclick=()=>{if(step>1){step--;render();}};
+
+  // Steps nav
+  const nav=STEPS.map(s=>{
+    const done=isDone(s.id)&&s.id!==step;
+    const active=s.id===step;
+    return`<button class="step-btn${active?' active':done?' done':''}" onclick="step=${s.id};render()">
+      <span class="step-num">${done?'✓':s.id}</span>${s.icon} ${s.label}
+    </button>`;
+  }).join('');
+  document.getElementById('steps-nav').innerHTML=nav;
+
+  // Content
+  let h='';
+  if(step===1)h=html1();
+  else if(step===2)h=html2();
+  else if(step===3)h=html3();
+  else if(step===4)h=html4();
+  else if(step===5)h=html5();
+  else if(step===6)h=html6();
+  else if(step===7)h=html7();
+  else h=html8();
+  document.getElementById('content').innerHTML=h;
+}
+
+loadLocal();
+render();
+</script>
+</body>
+</html>
